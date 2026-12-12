@@ -1,2 +1,3 @@
 .idea/*
 convertor.py
+__pycache__/
