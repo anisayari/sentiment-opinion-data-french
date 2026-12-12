@@ -40,6 +40,35 @@ assert "avec" in words.stop_words
 # Unlisted terms return None.
 ```
 
+## Find terms in a text
+
+Run `python lexicon.py --scan < sample.txt` to read a UTF-8 stream one line at
+a time. Each match produces one JSON object with the line number (starting at
+1), start and end offsets, normalized term and label. The source text stays
+local. Unmatched text is omitted from the output.
+
+```python
+from lexicon import Lexicon
+
+words = Lexicon()
+text = "Heureux, abasourdi."
+for match in words.find(text):
+    print(text[match.start:match.end], match.label)
+# Heureux positive
+# abasourdi ambiguous
+```
+
+Offsets are zero-based Python character positions with an exclusive end,
+relative to the full input for `find` and to the current line for `--scan`.
+At each position the longest complete entry wins. For example, *abuser de*
+produces a single match even though *abuser* is listed separately. Matching
+respects word boundaries and line breaks. It keeps stop words inside phrases
+and treats punctuation in entries literally.
+
+Both lookup modes accept extra horizontal spaces, nonbreaking spaces, curved
+apostrophes and nonbreaking hyphens. The original accents and offsets remain
+available when slicing the source string.
+
 For contributions, keep each phrase on one line, check the overlap with
 `python lexicon.py --overlap`, update the counts above and run
 `python -m unittest -v`.
